@@ -1,0 +1,9 @@
+.venv
+.git
+data
+.env*
+lab
+starter-ch5-seven-layers
+tests
+**/__pycache__
+ui
