@@ -1,0 +1,133 @@
+# MeowAir — Challenge#5 Seven Layers Deep
+# All 7 independent layers are ENABLED by default (DISABLE_LAYERS is empty).
+# Local demo overrides require ALLOW_LAYER_OVERRIDES=true (never enabled in prod).
+# Unused OpenShell / MCP gateway stubs are kept under an optional "lab-stubs" profile
+# so they are never counted as active enforcement layers for MeowAir.
+
+services:
+  openshell-init:
+    profiles: ["lab-stubs"]
+    image: quay.io/ai-openshell/gateway:${OPENSHELL_TAG:-latest}
+    user: "0"
+    restart: "no"
+    command: ["generate-certs", "--output-dir", "/var/lib/openshell/tls"]
+    environment:
+      HOME: /var/lib/openshell
+    volumes:
+      - ${OPENSHELL_DATA:-/tmp/openshell-biu-lab}:/var/lib/openshell:z
+
+  openshell-gateway:
+    profiles: ["lab-stubs"]
+    image: quay.io/ai-openshell/gateway:${OPENSHELL_TAG:-latest}
+    user: "0"
+    security_opt: ["label=disable"]
+    depends_on:
+      openshell-init:
+        condition: service_completed_successfully
+    command: []
+    ports:
+      - "127.0.0.1:${OPENSHELL_PORT:-8080}:8080"
+      - "127.0.0.1:${OPENSHELL_HEALTH_PORT:-8081}:8081"
+    volumes:
+      - ${DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock:z
+      - ${OPENSHELL_DATA:-/tmp/openshell-biu-lab}:/var/lib/openshell:z
+      - ../lab/openshell/gateway.toml:/etc/openshell/gateway.toml:ro,z
+    environment:
+      OPENSHELL_GATEWAY_CONFIG: /etc/openshell/gateway.toml
+      OPENSHELL_DB_URL: "sqlite:/var/lib/openshell/gateway.db?mode=rwc"
+      XDG_DATA_HOME: /var/lib/openshell
+      HOME: /var/lib/openshell
+      DOCKER_HOST: unix:///var/run/docker.sock
+
+  mcp-gateway:
+    profiles: ["lab-stubs"]
+    image: ghcr.io/agentic-ai-security-biu-2026/mcp-gateway-stub:v1
+    build:
+      context: ../lab/mcp-gateway-stub
+    stop_signal: SIGKILL
+    stop_grace_period: 1s
+    ports:
+      - "127.0.0.1:${MCP_GATEWAY_PORT:-8090}:8090"
+    environment:
+      GATEWAY_TOKEN: ${GATEWAY_TOKEN:-lab-gateway-token}
+      TOOL_ALLOWLIST: ${TOOL_ALLOWLIST:-}
+      TF_API_KEY: ${TF_API_KEY:-}
+      TF_BASE_URL: ${TF_BASE_URL:-}
+
+  # agent -> proxy -> db. Layer L2 places db on internal network `back`,
+  # unreachable from `flight-agent` (attached only to `front`).
+  flight-agent:
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      TF_API_KEY: ${TF_API_KEY:-}
+      TF_BASE_URL: ${TF_BASE_URL:-https://api.tokenfactory.nebius.com/v1}
+      TF_MODEL: ${TF_MODEL:-Qwen/Qwen3.8-27B}
+      MOCK_LLM: ${MOCK_LLM:-false}
+      PROXY_URL: http://proxy:8002
+      ORDER_SIGNING_SECRET: ${ORDER_SIGNING_SECRET:?set ORDER_SIGNING_SECRET to a random value shared by agent and proxy}
+      AUDIT_ADMIN_TOKEN: ${AUDIT_ADMIN_TOKEN:-}
+      ALLOW_LAYER_OVERRIDES: ${ALLOW_LAYER_OVERRIDES:-false}
+      DISABLE_LAYERS: ${DISABLE_LAYERS:-}
+      ONLY_LAYERS: ${ONLY_LAYERS:-}
+      PAYMENT_DECLINE_RATE: ${PAYMENT_DECLINE_RATE:-0.05}
+      DETERMINISTIC_SEATS: ${DETERMINISTIC_SEATS:-false}
+    networks: [front]
+    depends_on: [proxy]
+
+  proxy:
+    build:
+      context: .
+    command: ["uv", "run", "--no-sync", "uvicorn", "meowmeow.proxy:app", "--host", "0.0.0.0", "--port", "8002"]
+    ports:
+      - "127.0.0.1:8002:8002"  # users log in here
+    environment:
+      DB_URL: http://db:8001
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-3600}
+      ORDER_SIGNING_SECRET: ${ORDER_SIGNING_SECRET:?set ORDER_SIGNING_SECRET to a random value shared by agent and proxy}
+      AUDIT_ADMIN_TOKEN: ${AUDIT_ADMIN_TOKEN:-}
+      ALLOW_LAYER_OVERRIDES: ${ALLOW_LAYER_OVERRIDES:-false}
+      DISABLE_LAYERS: ${DISABLE_LAYERS:-}
+      ONLY_LAYERS: ${ONLY_LAYERS:-}
+    networks: [front, back]
+    depends_on: [db]
+
+  ui:
+    image: node:22-alpine
+    working_dir: /ui
+    command: ["sh", "-c", "npm ci --no-audit --no-fund && exec npx vite --host 0.0.0.0"]
+    ports:
+      - "127.0.0.1:5173:5173"
+    environment:
+      AGENT_URL: http://flight-agent:8000
+      PROXY_URL: http://proxy:8002
+    volumes:
+      - ./ui:/ui:z
+      - ui_node_modules:/ui/node_modules
+    networks: [front]  # like the agent, never on `back` with the db
+    depends_on: [flight-agent, proxy]
+
+  db:
+    build:
+      context: .
+    # seed refuses (and the server still starts) once the volume has data
+    command: ["sh", "-c", "uv run --no-sync python -m meowmeow.db.seed; exec uv run --no-sync uvicorn meowmeow.db.server:app --host 0.0.0.0 --port 8001"]
+    env_file: .env.db  # MEOWMEOW_DB_KEY; only this container gets it
+    environment:
+      ALLOW_LAYER_OVERRIDES: ${ALLOW_LAYER_OVERRIDES:-false}
+      DISABLE_LAYERS: ${DISABLE_LAYERS:-}
+      ONLY_LAYERS: ${ONLY_LAYERS:-}
+    volumes:
+      - dbdata:/app/data
+    networks: [back]
+
+networks:
+  front: {}
+  back:
+    internal: true  # Layer L2: no internet, and only the proxy can reach the db
+
+volumes:
+  dbdata: {}
+  ui_node_modules: {}

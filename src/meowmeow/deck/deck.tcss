@@ -1,0 +1,219 @@
+$mm-navy: #0a161d;
+$mm-panel: #0d1c24;
+$mm-line: #23414e;
+$mm-ink: #e9f2f5;
+$mm-muted: #98adb6;
+$mm-accent: #ff5aae;
+$mm-sea: #5cc8e0;
+
+Screen {
+    background: $mm-navy;
+    color: $mm-ink;
+}
+
+#top {
+    height: 4;
+    padding: 0 2;
+    background: $mm-panel;
+    border-bottom: heavy $mm-accent;
+}
+
+#logo {
+    width: 22;
+    padding-top: 0;
+}
+
+#title {
+    width: 1fr;
+    padding: 0 3;
+    content-align: left middle;
+}
+
+#gauges {
+    width: 44;
+}
+
+#marquee {
+    height: 1;
+    background: #11252e;
+}
+
+#instruments {
+    height: 25;
+    padding: 0 1;
+}
+
+#left {
+    width: 48;
+}
+
+#middle {
+    width: 80;
+    margin: 0 1;
+}
+
+Screen.-narrow #middle {
+    width: 1fr;
+    margin: 0 0 0 1;
+}
+
+#right {
+    width: 1fr;
+}
+
+Screen.-narrow #right {
+    display: none;
+}
+
+#systems, #map, #radar {
+    height: 16;
+}
+
+#layers, #board, #altitude {
+    height: 9;
+}
+
+#bottom {
+    height: 1fr;
+    padding: 0 1;
+}
+
+.panel {
+    border: round $mm-line;
+    border-title-color: $mm-accent;
+    border-title-style: bold;
+    border-subtitle-color: $mm-muted;
+    background: $mm-panel;
+    padding: 0 1;
+}
+
+.panel:focus-within {
+    border: round $mm-accent;
+}
+
+.service-row {
+    height: 2;
+    margin-bottom: 0;
+}
+
+.service-row:hover, .layer-row:hover {
+    background: #16323e;
+}
+
+#sysinfo {
+    height: auto;
+    margin-top: 1;
+    border-top: dashed $mm-line;
+    padding-top: 0;
+}
+
+.layer-row {
+    height: 1;
+}
+
+#map {
+    padding: 0;
+}
+
+#radar {
+    padding: 0;
+}
+
+#board {
+    background: #0b1418;
+}
+
+.alt-row {
+    height: 2;
+}
+
+.alt-label {
+    width: 7;
+    color: $mm-muted;
+    text-style: bold;
+    content-align: left middle;
+}
+
+.alt-value {
+    width: 9;
+    content-align: right middle;
+}
+
+Sparkline {
+    width: 1fr;
+    height: 2;
+}
+
+Sparkline > .sparkline--max-color {
+    color: $mm-accent;
+}
+
+Sparkline > .sparkline--min-color {
+    color: $mm-sea;
+}
+
+#comms {
+    width: 1fr;
+    padding: 0;
+    margin-right: 1;
+}
+
+#comms RichLog {
+    background: $mm-panel;
+    scrollbar-color: $mm-line;
+    scrollbar-background: $mm-panel;
+}
+
+#comms Tabs {
+    background: $mm-panel;
+}
+
+#cat {
+    width: 56;
+    padding: 0;
+}
+
+Footer {
+    background: $mm-panel;
+}
+
+Footer .footer-key--key {
+    background: $mm-accent;
+    color: $mm-navy;
+}
+
+#audit {
+    background: $mm-panel;
+    padding: 0 1;
+    scrollbar-color: $mm-line;
+    scrollbar-background: $mm-panel;
+}
+
+#audit-head, #audit-summary {
+    height: auto;
+}
+
+#audit-detail {
+    height: 6;
+    border-top: dashed $mm-line;
+    border-bottom: dashed $mm-line;
+}
+
+#audit-case {
+    display: none;
+    height: auto;
+}
+
+#audit.-case #audit-head, #audit.-case #audit-summary, #audit.-case #audit-detail, #audit.-case #audit-table {
+    display: none;
+}
+
+#audit.-case #audit-case {
+    display: block;
+}
+
+#audit-table {
+    height: auto;
+    max-height: 100vh;
+    background: $mm-panel;
+}

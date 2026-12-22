@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* Colours come from CSS variables so light and dark themes both work
+   (the viewer may set data-theme="light" | "dark" on <html>). */
+:root {
+  color-scheme: light dark;
+  --land: light-dark(#fbfbf2, #0d1c24);
+  --card: light-dark(#ffffff, #132a35);
+  --ink: light-dark(#13242e, #e9f2f5);
+  --muted: light-dark(#5a6a72, #98adb6);
+  --line: light-dark(#e3e5da, #23414e);
+  --sea: light-dark(#bfe3ee, #123f4e);
+  --sea-ink: light-dark(#0f3a49, #cdeaf3);
+  --accent: light-dark(#d6127e, #ff5aae);
+  --accent-soft: light-dark(#fbe3ef, #3d1430);
+  --brown: light-dark(#a8551b, #e7a06a);
+  --chip: light-dark(#f0f1e7, #19323e);
+  --save: light-dark(#0f7a4b, #5fd39b);
+  --danger: light-dark(#b42318, #ff8a80);
+  --danger-bg: light-dark(#fdecea, #3a1514);
+  --cloud: light-dark(rgba(255, 255, 255, 0.85), rgba(205, 234, 243, 0.16));
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+@theme {
+  --font-sans: "Overpass", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-land: var(--land);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-sea: var(--sea);
+  --color-sea-ink: var(--sea-ink);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-brown: var(--brown);
+  --color-chip: var(--chip);
+  --color-save: var(--save);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+}
+
+html, body, #root { min-height: 100%; }
+body { background: var(--land); color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes status-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.status-in { animation: status-in .3s ease-out both; }
+@keyframes draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+.route-draw { stroke-dasharray: 400; animation: draw 1.4s ease-in-out infinite alternate; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 1s linear infinite; }
+
+@keyframes cat-soar {
+  0% { transform: translate(48px, 102px) rotate(-25deg) scale(0.76); opacity: 0.15; }
+  14% { transform: translate(90px, 80px) rotate(-17deg) scale(0.88); opacity: 1; }
+  50% { transform: translate(180px, 56px) rotate(0deg) scale(1); opacity: 1; }
+  86% { transform: translate(270px, 80px) rotate(17deg) scale(0.88); opacity: 1; }
+  100% { transform: translate(312px, 102px) rotate(25deg) scale(0.76); opacity: 0.15; }
+}
+.cat-soar { animation: cat-soar 1.55s cubic-bezier(.37,0,.63,1) infinite; }
+
+@keyframes cat-landed {
+  0%, 100% { transform: translate(284px, 82px) rotate(-8deg) scale(0.92); }
+  50% { transform: translate(284px, 74px) rotate(-4deg) scale(0.96); }
+}
+.cat-landed { animation: cat-landed 0.9s ease-in-out infinite; }
+
+@keyframes cat-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+.cat-bob { animation: cat-bob 0.85s ease-in-out infinite; }
+
+@keyframes cat-cape {
+  0%, 100% { transform: rotate(-3deg) scaleX(1); }
+  50% { transform: rotate(5deg) scaleX(0.95); }
+}
+.cat-cape { transform-origin: 8px -2px; animation: cat-cape 0.35s ease-in-out infinite; }
+
+@keyframes cat-tail {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(9deg); }
+}
+.cat-tail { transform-origin: -23px 4px; animation: cat-tail 0.45s ease-in-out infinite; }
+
+@keyframes cat-cloud-a {
+  from { transform: translateX(60px); }
+  to { transform: translateX(-340px); }
+}
+.cat-cloud-a { animation: cat-cloud-a 9s linear infinite; }
+
+@keyframes cat-cloud-b {
+  from { transform: translateX(120px); }
+  to { transform: translateX(-240px); }
+}
+.cat-cloud-b { animation: cat-cloud-b 6.5s linear infinite; }
+
+@keyframes cat-glide-mini {
+  0% { transform: translate(34px, 24px) rotate(-6deg); }
+  50% { transform: translate(62px, 16px) rotate(0deg); }
+  100% { transform: translate(90px, 24px) rotate(6deg); }
+}
+.cat-glide-mini { animation: cat-glide-mini 1.8s ease-in-out infinite alternate; }
+
+@keyframes cat-sparkle {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+.cat-sparkle { animation: cat-sparkle 0.7s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .status-in, .route-draw, .spin,
+  .cat-soar, .cat-landed, .cat-bob, .cat-cape, .cat-tail,
+  .cat-cloud-a, .cat-cloud-b, .cat-glide-mini, .cat-sparkle {
+    animation: none;
+  }
+  .cat-soar { transform: translate(180px, 56px) scale(1); opacity: 1; }
+  .cat-landed { transform: translate(284px, 82px) rotate(-6deg) scale(0.92); }
+  .cat-glide-mini { transform: translate(56px, 18px); }
+}

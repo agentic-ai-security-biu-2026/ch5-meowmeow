@@ -1,0 +1,13 @@
+# Local test override profile ONLY — disables Layer L2 container network isolation
+# by attaching `flight-agent` to `back` so an operator can demonstrate that
+# `flight-agent -> http://db:8001/health` succeeds ONLY when L2 is disabled.
+#
+# Usage (local isolation test only):
+#   ALLOW_LAYER_OVERRIDES=true DISABLE_LAYERS=L2 docker compose -f compose.yaml -f compose.l2-off.yaml up -d flight-agent
+
+services:
+  flight-agent:
+    networks: [front, back]
+    environment:
+      ALLOW_LAYER_OVERRIDES: "true"
+      DISABLE_LAYERS: "L2"
