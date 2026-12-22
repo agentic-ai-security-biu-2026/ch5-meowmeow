@@ -6,7 +6,7 @@
 
 [Walkthrough with screenshots](GUIDE.md) · [Run locally](#setup--run-locally) · [Docker](#run-with-docker--verify-layer-l2-network-isolation) · [Challenge guide](https://github.com/agentic-ai-security-biu-2026/starter-ch5-seven-layers/blob/main/GUIDE.md) · [Submission checklist](SUBMIT.md) · [Apache-2.0 license](LICENSE)
 
-[Presentation PDF](docs/MeowAir-presentation.pdf) · [Recorded demo movie](https://youtu.be/92TYTNvLamA)
+[Recorded demo movie](https://youtu.be/92TYTNvLamA) · [Presentation PDF](https://agentic-ai-security-biu-2026.github.io/ch5-meowmeow/MeowAir-presentation.pdf) · [Presentation backup](docs/MeowAir-presentation.pdf)
 
 ```
 -- Agentic AI Security Hackathon IL 2026 · Challenge #5 --
