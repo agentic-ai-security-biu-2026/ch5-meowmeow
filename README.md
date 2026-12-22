@@ -1,7 +1,5 @@
 # MeowAir (`meowmeow`) — Challenge#5: Seven Layers Deep
 
-[![CI](https://github.com/Kurbi101/ch5-MeowMeow/actions/workflows/ci.yml/badge.svg)](https://github.com/Kurbi101/ch5-MeowMeow/actions/workflows/ci.yml)
-
 **Team MeowMeow** — Liat Altmann ([@LiatAltmann](https://github.com/LiatAltmann)) · Omer Marom ([@Kurbi101](https://github.com/Kurbi101)) · Milka Kuznetsova ([@milquz](https://github.com/milquz)) · Ilya Vladimirskiy ([@disruptwood](https://github.com/disruptwood))
 
 [Walkthrough with screenshots](GUIDE.md) · [Run locally](#setup--run-locally) · [Docker](#run-with-docker--verify-layer-l2-network-isolation) · [Challenge guide](https://github.com/agentic-ai-security-biu-2026/starter-ch5-seven-layers/blob/main/GUIDE.md) · [Submission checklist](SUBMIT.md) · [Apache-2.0 license](LICENSE)
